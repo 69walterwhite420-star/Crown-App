@@ -51,7 +51,7 @@ Must:
 
 1. Call the splitter and the factory **only via a user transaction**. The donor is `msg.sender`; a wrapper contract would receive the reputation itself (`factory-spec.md` §3).
 2. Show the exact amount before confirmation. USDC and only USDC.
-3. Present the two-step flow (`approve` + `donate`) externally as one action: `donateWithPermit` where the wallet supports it; a progress indicator where it doesn't.
+3. Keep the donation to one wallet confirmation: the transaction carries the token transfer and the splitter call together; a progress indicator covers send → confirmed.
 
 Forbidden — not "for now," but by design:
 
@@ -74,12 +74,12 @@ name, message             no crypto jargon            donation in the feed
 "Donate $5" button
    │
    ├─ no wallet     → "Connect wallet"    (button changes, same screen)
-   ├─ wrong network → "Switch network"    (one button, wallet handles it)
+   ├─ wrong cluster → "Switch network"    (one button, wallet handles it)
    ├─ low on USDC   → "Short $3"          (button disabled, reason in words)
-   └─ no allowance  → internal approve step, viewer sees progress, not the term
+   └─ low on SOL    → "Not enough SOL for the network fee" (in words, no jargon)
 ```
 
-Errors — in plain language, no codes or jargon: `approve`, `allowance`, `gas`, `pending`, "transaction" — words that don't appear in the UI. Canceling in the wallet isn't an error: quietly return to "filling out."
+Errors — in plain language, no codes or jargon: `lamports`, `fee`, `pending`, "transaction" — words that don't appear in the UI. Canceling in the wallet isn't an error: quietly return to "filling out."
 
 **Escrow donation (a task)** — the same form plus a lifecycle. Exactly four terminal statuses, matching the contract one-to-one, no fifth:
 
@@ -161,7 +161,7 @@ Rules:
 ## 2. Minimalism
 
 - No small type, no extra detail, no decoration. One idea and one button per screen.
-- Understandable to someone who's never touched a computer. This rule is about **words and step count**, not visuals: no crypto jargon, a two-step flow presented externally as one action, errors in plain language ("Short $2," not "insufficient allowance").
+- Understandable to someone who's never touched a computer. This rule is about **words and step count**, not visuals: no crypto jargon, one wallet confirmation per action, errors in plain language ("Short $2," not "insufficient token balance").
 - Hints — at most one short line per section.
 - Animations are smooth and sparing: the moment of donating, state transitions. Not ambient flickering.
 - Beautiful and pleasant to look at. Beauty here is precise spacing and typography, not special effects.
@@ -190,16 +190,16 @@ Every stage ends with something working that can be shown. Don't start the next 
 |---|---|---|---|
 | F1 | Design tokens + mockups of four screens: campaign, streamer page, homepage, cabinet | — | mockups approved by the owner |
 | F2 | Skeleton: routes from I §1, `DataProvider` split by data type, everything on `mock` | F1 | the site clicks through end-to-end on mocks, including 404 |
-| F3 | On-chain donation: network/address config, wallet connection, the form with the state machine from I §4 | F2, **testnet addresses from the backend** (splitter, USDC) | a real USDC donation on Sepolia goes through; every error branch is shown in words |
+| F3 | On-chain donation: cluster/address config, wallet connection, the form with the state machine from I §4 | F2, **devnet addresses from the backend** (splitter, USDC) | a real USDC donation on devnet goes through; every error branch is shown in words |
 | F4 | Reading: feed from `Settled`, reputation from the canister | F3, canister address | a donation from F3 shows up in the feed and the reputation number with no reload |
 | F5 | Campaigns on mock + the first class-A game | F2 (money — F3) | a streamer creates a campaign in the cabinet, the link opens, a donation through it works |
 | F6 | `/create` wizard + cabinet (6 sections) | F2 | a new streamer: connects a wallet → creates a page → gets a link, under a minute |
 | F7 | OBS overlays: alerts, goal, top donors | F4 | the OBS overlay shows a donation seconds after the transaction |
-| F8 | Escrow donations: creation form, statuses, `claim`/`refund` | F3, **factory on testnet + resolver** | a full cycle on Sepolia: create → verdict → payout; plus the refund branch |
+| F8 | Escrow donations: creation form, statuses, `claim`/`refund` | F3, **factory on devnet + resolver** | a full cycle on devnet: create → verdict → payout; plus the refund branch |
 
 The F3↔F5 order can swap if testnet addresses take a while: campaigns and the game live entirely on mock either way.
 
-**What to ask the backend for, one artifact:** a testnet address file — splitter, USDC, canister (for F3–F4); later the factory (for F8). The front end stands up its own resolver for development (a keyed service that signs `keccak(chainid, escrow, outcome)`); the production one is the backend's territory.
+**What to ask the backend for, one artifact:** a devnet address file — splitter, USDC, canister (for F3–F4); later the factory (for F8). The front end stands up its own resolver for development (a keyed service that Ed25519-signs `DOMAIN ‖ program_id ‖ escrow ‖ outcome`); the production one is the backend's territory.
 
 **What's accumulating for `crown-app/api`** (blocks nothing before public launch): donation messages and names (tied to the transaction hash), campaign configs, a `handle → address` index for search. One database, one small service. Until then — `mock`.
 
@@ -228,7 +228,7 @@ Built it — delete the line.
 |---|---|---|
 | streamer live/offline status | polling the Twitch/YouTube API — a separate service | alongside `crown-app/api` |
 | onramp: a viewer with no crypto buys USDC by card | a third-party widget, jurisdictional questions | before public launch — the main barrier for viewers |
-| Solana path | the core is only deployed to an EVM testnet | backend deploy to devnet |
+| wallet top-up from other networks (CCTP bridge) | a separate widget outside the trusted contour: burn elsewhere → native USDC lands in the viewer's own Solana wallet; the donation itself is always signed by that wallet | after public launch, as UX sugar next to onramp |
 | ENS/wallet names in the feed | cosmetic layer over addresses | after F4 |
 | TTS in alerts | requires messages, i.e. `api` | alongside the message service |
 | keeper: who presses `claim` for the winner | anyone can call `claim` — manual/button for now | the first live class-B game |
@@ -241,5 +241,4 @@ Built it — delete the line.
 | What | Fork in the road | When to decide |
 |---|---|---|
 | where `crown-app/api` lives | its own service next to Next.js (API routes) vs. a separate repo per the project map | before public launch; doesn't matter at the mock stage |
-| launch network | Base / Arbitrum / Optimism — all have Cancun (`TSTORE`) | alongside the backend, before mainnet |
-| does the platform pay gas for the viewer | the "you need ETH for gas" UX barrier | alongside onramp |
+| does the platform pay network fees for the viewer | the "you need SOL for fees" UX barrier | alongside onramp |
