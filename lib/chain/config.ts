@@ -12,7 +12,7 @@ export const ACTIVE_CHAIN = sepolia;
 export const ZERO = "0x0000000000000000000000000000000000000000" as const;
 
 export const ADDRESSES = {
-  // Splitter 97/3 from Crown-Core.
+  // The Crown-Core splitter: passes every donation through whole.
   splitter: ZERO as `0x${string}`,
   // USDC on testnet (Sepolia). Circle's known test USDC:
   usdc: "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238" as `0x${string}`,

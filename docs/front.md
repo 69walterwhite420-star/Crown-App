@@ -28,7 +28,7 @@ Nine routes. Each has one job. A new surface only appears via an explicit owner 
 
 **`/games` is a catalog of game types, not a way to manage them.** A list of everything that exists on the platform (data — `lib/data/games.ts`, `GAMES`); the UI iterates the registry instead of hardcoding games. Managing a specific game for a streamer (enable it, create a round, get the link) lives in the cabinet `/space → Games` (§6) and on the campaign page `/@handle/<slug>` (§5). No game is built yet — all are "Soon" (an honest disabled state, not a fake placeholder).
 
-**The `/` landing page speaks to one person — the streamer.** Viewers don't visit the homepage; they arrive via a direct link. The landing page's pillars: money arrives straight in your wallet (payouts don't exist) · 3% and that's it · you don't need to trust us — it's all open, verify it · create a page in a minute.
+**The `/` landing page speaks to one person — the streamer.** Viewers don't visit the homepage; they arrive via a direct link. The landing page's pillars: money arrives straight in your wallet (payouts don't exist) · 0% on donations, games carry their maker's own fee · you don't need to trust us — it's all open, verify it · create a page in a minute.
 
 ## 2. Data layer
 

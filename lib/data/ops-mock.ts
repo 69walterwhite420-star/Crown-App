@@ -9,7 +9,7 @@ export const OPS_STATS = {
   streamersLive: 9,
   received: 720635, // total received, $
   last7d: 9105,
-  fee: 21619, // 3% fee, $
+  fee: 21619, // fees of the platform's own games, $
   viewers: 24,
   avgPerStreamer: 32756,
   largest: 304335,

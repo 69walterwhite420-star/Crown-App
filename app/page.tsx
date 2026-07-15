@@ -48,9 +48,9 @@ export default function HomePage() {
         <div className={`pillars ${styles.reveal} ${styles.d4}`}>
           <div className="card pillar">
             <h3>
-              <span className="num">3%</span> and that's it
+              <span className="num">0%</span> on donations
             </h3>
-            <p>One fee. No subscriptions, no hidden cuts. 97% of every donation is yours.</p>
+            <p>Every donation is yours, whole. Games carry their maker's own fee — always shown before you pay.</p>
           </div>
           <div className="card pillar">
             <h3>Payouts don't exist</h3>

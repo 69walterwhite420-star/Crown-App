@@ -90,7 +90,7 @@ function Overview() {
         <StatTile k="Streamers" v={String(s.streamers)} s={`${s.streamersActive} active · ${s.streamersLive} live`} />
         <StatTile k="Total received" v={money(s.received)} />
         <StatTile k="Last 7 days" v={money(s.last7d)} />
-        <StatTile k="Fee" v={money(s.fee)} s="3% of volume" />
+        <StatTile k="Game fees" v={money(s.fee)} s="platform games" />
         <StatTile k="Viewers" v={String(s.viewers)} s="unique" />
         <StatTile k="Average per streamer" v={money(s.avgPerStreamer)} />
         <StatTile k="Largest" v={money(s.largest)} />
