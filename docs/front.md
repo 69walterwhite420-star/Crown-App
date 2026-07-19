@@ -91,6 +91,11 @@ IN ESCROW ──outcome 0──► PAID OUT   (+reputation)
 
 `deadline` is always shown in the UI as "money returns no later than …" — that's the contract's promise, the only thing the front end is entitled to promise.
 
+**Freshness: optimistic DONE, the bell-ringer does the rest.** The book lags a donation by Solana finality plus one canister read — about half a minute. The front end never waits for that and never rings anything itself:
+
+- The moment the donate transaction finalizes, the UI shows DONE with the new reputation figure computed locally (`+gross` to the donor–recipient pair) and marks it "confirming" until the canister's certified answer matches; then the mark quietly disappears. An optimistic figure is never shown as confirmed, and the user is never blocked on the book.
+- Freshness for everyone — third-party clients and closed tabs included — is the job of the bell-ringer (`watcher/`): a standalone service that watches the pinned splitter over a websocket and rings the core's empty alarm clock `ingest_hint` the moment any settlement finalizes. It is powerless by construction — the hint moves only *when* the canister reads the chain, never what it finds (`crown-core/docs/core-spec.md` §5) — and if it dies, records merely slow to watchdog speed. Run: `npm run watcher` with `CROWN_SOLANA_WS`, `CROWN_SPLITTER`, `CROWN_IC_HOST`, `CROWN_INDEX_CANISTER`; ops flags `--ring-once` (smoke test), `--dry-run` (log events, never ring).
+
 ## 5. Campaigns
 
 A campaign is a streamer's payment link. It doesn't exist for the contracts: money flows through the same splitter to the same wallet, reputation accrues the same way. A campaign is an off-chain wrapper (type, copy, goal, status) on top of the same donation form.
