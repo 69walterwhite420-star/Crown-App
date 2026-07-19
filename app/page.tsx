@@ -59,7 +59,7 @@ export default function HomePage() {
           <div className="card pillar">
             <h3>Trust, but verify</h3>
             <p>The code is open — you can verify every donation's path yourself.</p>
-            <a href="https://github.com/69walterwhite420-star/Crown-Core" target="_blank" rel="noreferrer">
+            <a href="https://github.com/bocchisan/Crown-Core" target="_blank" rel="noreferrer">
               Open on GitHub →
             </a>
           </div>
@@ -106,7 +106,7 @@ export default function HomePage() {
 
       <div className="footer">
         <span>Crown</span>
-        <a href="https://github.com/69walterwhite420-star/Crown-Core" target="_blank" rel="noreferrer">
+        <a href="https://github.com/bocchisan/Crown-Core" target="_blank" rel="noreferrer">
           GitHub
         </a>
         <Link href="/">Terms</Link>
